@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import logging
 from collections.abc import Sequence
+from dataclasses import replace
 
 from cinema_booking.simulation import SimulationConfig, simulate
 
@@ -27,7 +28,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point. Returns 1 if any run double-booked a seat."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.repeat < 1:
+        parser.error("--repeat must be at least 1")
+    try:
+        base = SimulationConfig(
+            customers=args.customers,
+            seats=args.seats,
+            seed=args.seed,
+            pay_success=args.pay_success,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     logging.basicConfig(
         level=logging.INFO if args.verbose else logging.WARNING,
         format="%(threadName)s %(message)s",
@@ -37,13 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for mode in modes:
         doubles = 0
         for r in range(args.repeat):
-            cfg = SimulationConfig(
-                customers=args.customers,
-                seats=args.seats,
-                seed=args.seed + r,
-                pay_success=args.pay_success,
-            )
-            result = simulate(mode, cfg)
+            result = simulate(mode, replace(base, seed=base.seed + r))
             doubles += bool(result.double_booked)
             if args.repeat == 1:
                 print(result.summary())

@@ -77,6 +77,9 @@ mode=unsafe: 21 tickets sold for 20 seats, 21 customers served in 0.016s
 double-booked seats: {5: [12, 13]}
 ```
 
+The 23 is one sample. Ten more batches of 200 gave between 14 and 37 double bookings (263 of 2,000
+runs, 13%), and none in the two fixed versions.
+
 How often the unsafe version fails depends on the OS scheduler, the Python version and the
 machine. That is what makes races dangerous: the code passes most runs. A specific seed
 does **not** reproduce a failure, because thread interleaving is not seeded.
